@@ -5,6 +5,8 @@ import 'pages/admin_page.dart';
 import 'pages/courses_page.dart';
 import 'pages/plans_page.dart';
 import 'pages/tasks_page.dart';
+import 'pages/sessions_page.dart';
+import 'pages/statistics_page.dart';
 
 void main() => runApp(const StudyFlowApp());
 
@@ -257,8 +259,10 @@ class HomePage extends StatelessWidget {
                 'Günlük ve haftalık planlarını yönet.', const PlansPage()),
             _nav(context, Icons.task_alt, 'Görevlerim',
                 'Ödev ve sınav görevlerin.', const TasksPage()),
-            _pending(context, Icons.timer, 'Çalışma Oturumlarım'),
-            _pending(context, Icons.bar_chart, 'İstatistikler'),
+            _nav(context, Icons.timer, 'Çalışma Oturumlarım',
+                'Çalışmanı kaydet ve geçmişi gör.', const SessionsPage()),
+            _nav(context, Icons.bar_chart, 'İstatistikler',
+                'Sürelerini ve görev ilerlemeni incele.', const StatisticsPage()),
           ],
         ],
       ),
@@ -279,15 +283,4 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _pending(BuildContext context, IconData icon, String title) {
-    return Card(
-      child: ListTile(
-        leading: Icon(icon), title: Text(title),
-        subtitle: const Text('Sonraki haftalarda geliştirilecek'),
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$title henüz geliştirme aşamasında.')),
-        ),
-      ),
-    );
-  }
 }

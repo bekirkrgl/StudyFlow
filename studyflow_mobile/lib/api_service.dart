@@ -204,4 +204,50 @@ class ApiService {
   static Future<void> deletePlan(int id) async {
     await request('DELETE', '/api/study-plans/$id');
   }
+
+  static Future<List<Map<String, dynamic>>> getSessions() async =>
+      asItems(await request('GET', '/api/study-sessions'));
+
+  static Future<void> createSession({
+    required DateTime start,
+    required DateTime end,
+    int? courseId,
+    String? notes,
+  }) async {
+    await request('POST', '/api/study-sessions', body: {
+      'courseId': courseId,
+      'startedAt': start.toUtc().toIso8601String(),
+      'endedAt': end.toUtc().toIso8601String(),
+      'notes': notes,
+    });
+  }
+
+  static Future<void> deleteSession(int id) async {
+    await request('DELETE', '/api/study-sessions/$id');
+  }
+
+  static Future<Map<String, dynamic>> getStatistics() async =>
+      Map<String, dynamic>.from(
+        await request('GET', '/api/statistics/summary') as Map);
+
+  static Future<List<Map<String, dynamic>>> getAdminUsers() async =>
+      asItems(await request('GET', '/api/admin/users'));
+
+  static Future<void> setUserRole(int id, String role) async {
+    await request('PUT', '/api/admin/users/$id/role', body: {'role': role});
+  }
+
+  static Future<List<Map<String, dynamic>>> getCategories() async =>
+      asItems(await request('GET', '/api/admin/categories'));
+
+  static Future<void> saveCategory(
+      String name, String description, {int? id}) async {
+    await request(id == null ? 'POST' : 'PUT',
+        '/api/admin/categories${id == null ? '' : '/$id'}',
+        body: {'name': name, 'description': description});
+  }
+
+  static Future<void> deleteCategory(int id) async {
+    await request('DELETE', '/api/admin/categories/$id');
+  }
 }
