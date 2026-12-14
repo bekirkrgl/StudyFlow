@@ -1,10 +1,12 @@
-
 import 'package:flutter/material.dart';
-import 'api_service.dart';
 
-void main() {
-  runApp(const StudyFlowApp());
-}
+import 'api_service.dart';
+import 'pages/admin_page.dart';
+import 'pages/courses_page.dart';
+import 'pages/plans_page.dart';
+import 'pages/tasks_page.dart';
+
+void main() => runApp(const StudyFlowApp());
 
 class StudyFlowApp extends StatelessWidget {
   const StudyFlowApp({super.key});
@@ -16,14 +18,10 @@ class StudyFlowApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF087E83),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF087E83)),
         scaffoldBackgroundColor: const Color(0xFFF5F8FA),
         inputDecorationTheme: InputDecorationTheme(
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           contentPadding: const EdgeInsets.all(16),
         ),
       ),
@@ -41,142 +39,90 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   final _formKey = GlobalKey<FormState>();
-
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-
-  bool _isRegister = false;
-  bool _hidePassword = true;
-  bool _isLoading = false;
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _register = false;
+  bool _loading = false;
+  bool _hidden = true;
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
   void _switchMode() {
-    setState(() {
-      _isRegister = !_isRegister;
-      _nameController.clear();
-      _emailController.clear();
-      _passwordController.clear();
-    });
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    _formKey.currentState?.reset();
+    _name.clear();
+    _email.clear();
+    _password.clear();
+    setState(() => _register = !_register);
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _loading = true);
     try {
-      if (_isRegister) {
+      if (_register) {
         await ApiService.register(
-          name: _nameController.text.trim(),
-          email: email,
-          password: password,
+          name: _name.text.trim(),
+          email: _email.text.trim(),
+          password: _password.text,
         );
-
         if (!mounted) return;
-
-        setState(() {
-          _isRegister = false;
-          _passwordController.clear();
-        });
-
-        _showMessage(
-          'Kayıt başarılı! Şimdi giriş yapabilirsin.',
+        _password.clear();
+        setState(() => _register = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Kayıt başarılı, giriş yapabilirsin.')),
         );
       } else {
-        final result = await ApiService.login(
-          email: email,
-          password: password,
+        await ApiService.login(
+          email: _email.text.trim(),
+          password: _password.text,
         );
-
-        final token = result['token'] as String;
-
-        // JWT ile korumali endpoint kontrolu.
-        await ApiService.getMe(token);
-
+        await ApiService.getMe();
         if (!mounted) return;
-
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (_) => HomePage(
-              fullName: result['fullName']?.toString() ?? 'Öğrenci',
-              role: result['role']?.toString() ?? 'Student',
-            ),
-          ),
-        );
+        Navigator.pushReplacement(context,
+            MaterialPageRoute(builder: (_) => const HomePage()));
       }
-    } catch (error) {
+    } catch (e) {
       if (!mounted) return;
-
-      _showMessage(
-        error.toString().replaceFirst('Exception: ', ''),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())));
     } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
+              constraints: const BoxConstraints(maxWidth: 430),
               child: Column(
                 children: [
                   Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: const Icon(
-                      Icons.auto_stories,
-                      color: Colors.white,
-                      size: 38,
-                    ),
+                    height: 76, width: 76,
+                    decoration: BoxDecoration(color: colors.primary,
+                        borderRadius: BorderRadius.circular(22)),
+                    child: const Icon(Icons.auto_stories,
+                        color: Colors.white, size: 38),
                   ),
                   const SizedBox(height: 16),
-                  Text(
-                    'StudyFlow',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: colors.primary,
-                    ),
-                  ),
+                  Text('StudyFlow', style: TextStyle(fontSize: 32,
+                      fontWeight: FontWeight.bold, color: colors.primary)),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Derslerini planla, hedeflerine ulaş.',
-                    style: TextStyle(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 30),
+                  const Text('Derslerini planla, hedeflerine ulaş.',
+                      style: TextStyle(color: Colors.black54)),
+                  const SizedBox(height: 26),
                   Card(
                     color: Colors.white,
                     child: Padding(
@@ -184,118 +130,62 @@ class _AuthPageState extends State<AuthPage> {
                       child: Form(
                         key: _formKey,
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.stretch,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              _isRegister
-                                  ? 'Hesap Oluştur'
-                                  : 'Hoş Geldin!',
-                              style: const TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                            Text(_register ? 'Hesap Oluştur' : 'Hoş Geldin!',
+                                style: const TextStyle(fontSize: 23,
+                                    fontWeight: FontWeight.bold)),
                             const SizedBox(height: 20),
-
-                            if (_isRegister) ...[
+                            if (_register) ...[
                               TextFormField(
-                                controller: _nameController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Ad Soyad',
-                                  prefixIcon:
-                                      Icon(Icons.person_outline),
-                                ),
-                                validator: (value) {
-                                  if (value == null ||
-                                      value.trim().isEmpty) {
-                                    return 'Ad soyad giriniz.';
-                                  }
-                                  return null;
-                                },
+                                controller: _name,
+                                decoration: const InputDecoration(labelText: 'Ad Soyad',
+                                    prefixIcon: Icon(Icons.person_outline)),
+                                validator: (v) => v == null || v.trim().isEmpty
+                                    ? 'Ad soyad gerekli.' : null,
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 14),
                             ],
-
                             TextFormField(
-                              controller: _emailController,
-                              keyboardType:
-                                  TextInputType.emailAddress,
-                              decoration: const InputDecoration(
-                                labelText: 'E-posta',
-                                prefixIcon:
-                                    Icon(Icons.email_outlined),
-                              ),
-                              validator: (value) {
-                                if (value == null ||
-                                    !value.contains('@')) {
-                                  return 'Geçerli e-posta giriniz.';
-                                }
-                                return null;
-                              },
+                              controller: _email,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(labelText: 'E-posta',
+                                  prefixIcon: Icon(Icons.email_outlined)),
+                              validator: (v) => v == null ||
+                                      !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
+                                  ? 'Geçerli e-posta gir.' : null,
                             ),
-                            const SizedBox(height: 16),
-
+                            const SizedBox(height: 14),
                             TextFormField(
-                              controller: _passwordController,
-                              obscureText: _hidePassword,
+                              controller: _password,
+                              obscureText: _hidden,
                               decoration: InputDecoration(
                                 labelText: 'Şifre',
-                                prefixIcon:
-                                    const Icon(Icons.lock_outline),
+                                prefixIcon: const Icon(Icons.lock_outline),
                                 suffixIcon: IconButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      _hidePassword = !_hidePassword;
-                                    });
-                                  },
-                                  icon: Icon(
-                                    _hidePassword
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                  ),
+                                  icon: Icon(_hidden ? Icons.visibility_off : Icons.visibility),
+                                  onPressed: () => setState(() => _hidden = !_hidden),
                                 ),
                               ),
-                              validator: (value) {
-                                if (value == null ||
-                                    value.length < 8) {
-                                  return 'En az 8 karakter giriniz.';
-                                }
-                                return null;
-                              },
+                              validator: (v) => v == null || v.length < 8
+                                  ? 'En az 8 karakter gir.' : null,
                             ),
                             const SizedBox(height: 24),
-
                             SizedBox(
-                              height: 50,
+                              height: 48,
                               child: FilledButton(
-                                onPressed:
-                                    _isLoading ? null : _submit,
-                                child: _isLoading
-                                    ? const SizedBox(
-                                        width: 22,
-                                        height: 22,
-                                        child:
-                                            CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : Text(
-                                        _isRegister
-                                            ? 'Kayıt Ol'
-                                            : 'Giriş Yap',
-                                      ),
+                                onPressed: _loading ? null : _submit,
+                                child: _loading
+                                    ? const SizedBox(height: 20, width: 20,
+                                        child: CircularProgressIndicator(strokeWidth: 2))
+                                    : Text(_register ? 'Kayıt Ol' : 'Giriş Yap'),
                               ),
                             ),
-
                             TextButton(
-                              onPressed:
-                                  _isLoading ? null : _switchMode,
-                              child: Text(
-                                _isRegister
-                                    ? 'Hesabın var mı? Giriş Yap'
-                                    : 'Hesabın yok mu? Kayıt Ol',
-                              ),
+                              onPressed: _loading ? null : _switchMode,
+                              child: Text(_register
+                                  ? 'Hesabın var mı? Giriş Yap'
+                                  : 'Hesabın yok mu? Kayıt Ol'),
                             ),
                           ],
                         ),
@@ -313,142 +203,90 @@ class _AuthPageState extends State<AuthPage> {
 }
 
 class HomePage extends StatelessWidget {
-  final String fullName;
-  final String role;
-
-  const HomePage({
-    super.key,
-    required this.fullName,
-    required this.role,
-  });
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
+    final scheme = Theme.of(context).colorScheme;
+    final isAdmin = AppSession.role == 'Admin';
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'StudyFlow',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        backgroundColor: colors.primaryContainer,
+        title: const Text('StudyFlow'),
+        backgroundColor: scheme.primaryContainer,
         actions: [
           IconButton(
             tooltip: 'Çıkış Yap',
             icon: const Icon(Icons.logout),
             onPressed: () {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (_) => const AuthPage(),
-                ),
-                (_) => false,
-              );
+              AppSession.clear();
+              Navigator.pushAndRemoveUntil(context,
+                  MaterialPageRoute(builder: (_) => const AuthPage()),
+                  (_) => false);
             },
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         children: [
           Container(
             padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: colors.primary,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Merhaba, $fullName! 👋',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Rol: $role',
-                  style: const TextStyle(color: Colors.white70),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'API bağlantısı başarılı.',
-                  style: TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
+            decoration: BoxDecoration(color: scheme.primary,
+                borderRadius: BorderRadius.circular(20)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+              Text('Merhaba, ${AppSession.fullName}! 👋',
+                  style: const TextStyle(color: Colors.white,
+                      fontSize: 22, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              Text('Rol: ${AppSession.role}',
+                  style: const TextStyle(color: Colors.white70)),
+            ]),
           ),
-          const SizedBox(height: 24),
-          const Text(
-            'Çalışma Panelim',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          _featureCard(
-            context,
-            Icons.menu_book_outlined,
-            'Derslerim',
-            'Derslerini yönet.',
-          ),
-          _featureCard(
-            context,
-            Icons.calendar_month_outlined,
-            'Çalışma Planım',
-            'Günlük ve haftalık planların.',
-          ),
-          _featureCard(
-            context,
-            Icons.task_alt,
-            'Görevlerim',
-            'Ödev ve sınavlarını takip et.',
-          ),
-          _featureCard(
-            context,
-            Icons.bar_chart_outlined,
-            'İstatistikler',
-            'Çalışma sürelerini incele.',
-          ),
+          const SizedBox(height: 22),
+          const Text('Çalışma Panelim',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          if (isAdmin)
+            _nav(context, Icons.admin_panel_settings, 'Yönetim Paneli',
+                'Yönetici ekranları', const AdminPage())
+          else ...[
+            _nav(context, Icons.menu_book_outlined, 'Derslerim',
+                'Ders ekle, düzenle ve sil.', const CoursesPage()),
+            _nav(context, Icons.calendar_month, 'Çalışma Planım',
+                'Günlük ve haftalık planlarını yönet.', const PlansPage()),
+            _nav(context, Icons.task_alt, 'Görevlerim',
+                'Ödev ve sınav görevlerin.', const TasksPage()),
+            _pending(context, Icons.timer, 'Çalışma Oturumlarım'),
+            _pending(context, Icons.bar_chart, 'İstatistikler'),
+          ],
         ],
       ),
     );
   }
 
-  Widget _featureCard(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String description,
-  ) {
+  Widget _nav(BuildContext context, IconData icon, String title,
+      String description, Widget page) {
     return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        contentPadding: const EdgeInsets.all(12),
-        leading: Icon(icon, size: 30),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        leading: Icon(icon, size: 29),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
         subtitle: Text(description),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '$title ekranı sonraki haftalarda geliştirilecek.',
-              ),
-            ),
-          );
-        },
+        onTap: () => Navigator.push(context,
+            MaterialPageRoute(builder: (_) => page)),
+      ),
+    );
+  }
+
+  Widget _pending(BuildContext context, IconData icon, String title) {
+    return Card(
+      child: ListTile(
+        leading: Icon(icon), title: Text(title),
+        subtitle: const Text('Sonraki haftalarda geliştirilecek'),
+        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$title henüz geliştirme aşamasında.')),
+        ),
       ),
     );
   }
