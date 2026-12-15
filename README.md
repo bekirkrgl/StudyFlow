@@ -1,80 +1,66 @@
+# StudyFlow
 
+StudyFlow, üniversite öğrencilerinin derslerini, çalışma planlarını ve akademik görevlerini tek bir uygulama üzerinden yönetebilmelerini amaçlayan bir mobil uygulama projesidir.
 
-\# StudyFlow
+## Kullanılan Teknolojiler
 
+- Flutter / Dart
+- ASP.NET Core Web API (C#)
+- Microsoft SQL Server
+- Entity Framework Core
+- JWT
+- Swagger
 
+## Proje Geliştirme Süreci
 
-StudyFlow, üniversite öğrencilerinin derslerini,
+Proje, iOS 1 dersi kapsamında 9 haftalık geliştirme planına göre yürütülmektedir.
 
-çalışma planlarını ve akademik görevlerini
+### 1. Hafta — Proje Analizi ve Planlama
 
-tek bir uygulama üzerinden yönetebilmelerini
+- Projenin amacı, kapsamı ve hedef kullanıcıları belirlendi.
+- Fonksiyonel ve fonksiyonel olmayan gereksinimler hazırlandı.
+- Teknolojiler ve sistem mimarisi planlandı.
 
-amaçlayan bir mobil uygulama projesidir.
+### 2. Hafta — Veritabanı ve Backend Altyapısı
 
+- Veritabanı tabloları ve ilişkileri tasarlandı; ER diyagramı hazırlandı.
+- ASP.NET Core Web API, SQL Server ve Entity Framework Core altyapısı kuruldu.
 
+### 3. Hafta — Kullanıcı Yönetimi ve Ders API
 
-\## Kullanılacak Teknolojiler
+- Kayıt, giriş, JWT kimlik doğrulaması ve Student/Admin rolleri eklendi.
+- Ders CRUD API uç noktaları ve Swagger testleri hazırlandı.
 
+### 4. Hafta — Flutter Temel Ekranları
 
+- Flutter projesinde giriş, kayıt ve ana sayfa oluşturuldu.
+- Mobil uygulamanın ASP.NET Core API ile bağlantısı yapılandırıldı.
 
-\- Flutter / Dart
+### 5. Hafta — Mobil Ders Yönetimi
 
-\- ASP.NET Core Web API (C#)
+- Dersleri listeleme, ekleme, güncelleme ve silme ekranları oluşturuldu.
+- Form doğrulaması, silme onayı ve rol bazlı menü yapısı eklendi.
 
-\- Microsoft SQL Server
+### 6. Hafta — Konu, Görev ve Çalışma Planı
 
-\- Entity Framework Core
+- Ders konularını ekleme, düzenleme, tamamlama ve silme işlemleri eklendi.
+- Ödev/sınav görevleri ve tarih-saatli çalışma planları geliştirildi.
 
-\- JWT
+### 7. Hafta — Çalışma Oturumları, İstatistikler ve Yönetim
 
-\- Swagger
+- Çalışma süresi sayacı, oturum geçmişi ve istatistik ekranı eklendi.
+- Yönetici için kullanıcı rolü ve kategori yönetimi geliştirildi.
 
+Geliştirme belgeleri `docs` klasöründe, backend kodları `studyflow_api` ve mobil uygulama kodları `studyflow_mobile` klasöründe bulunmaktadır.
 
+## Haftalık Çalışma Videoları
 
-\## Proje Geliştirme Süreci
-
-
-
-Proje, IOS 1 dersi kapsamında 9 haftalık bir
-
-geliştirme planına göre yürütülmektedir.
-
-
-
-\### 1. Hafta - Proje Analizi ve Planlama
-
-
-
-Bu hafta kapsamında:
-
-\- Projenin amacı ve kapsamı belirlendi.
-
-\- Fonksiyonel gereksinimler hazırlandı.
-
-\- Fonksiyonel olmayan gereksinimler hazırlandı.
-
-\- Kullanılacak teknolojiler ve sistem mimarisi planlandı.
-
-
-
-Analiz belgeleri `docs` klasöründe bulunmaktadır.
-
-
-
-\## Haftalık Çalışma Videoları
-
-
-
-
-Her haftanın geliştirme süreci video ile
-
-anlatılacak ve Google Drive üzerinden paylaşılacaktır.
-
-
+Haftalık geliştirme anlatımları Google Drive üzerinden paylaşılmaktadır.
 
 - **1. Hafta:** [Proje Analizi ve Planlama - Video](https://drive.google.com/file/d/1zV8Li6RIh7r16SfQvDXrx6EUtd642gek/view?usp=drive_link)
-
 - **2. Hafta:** [Veritabanı Tasarımı ve Backend Başlangıcı - Video](https://drive.google.com/file/d/1RMDcEYySwu7N-NEU8aeKU9eCZXTy2Hm5/view?usp=drive_link)
-
 - **3. Hafta:** [Kullanıcı Yönetimi, JWT ve Ders API - Video](https://drive.google.com/file/d/1ce4oCbDAxXPkObX-oyyjZaTrDeuZ3ces/view?usp=drive_link)
+- **4. Hafta:** [Flutter Temel Ekranlar ve API Bağlantısı - Video](https://drive.google.com/file/d/15ntqn4gZI1DVdB-THHLeb13totEljUYz/view?usp=drive_link)
+- **5. Hafta:** [Mobil Ders Yönetimi - Video](https://drive.google.com/file/d/1JEhzm3tXszvYxMB0Oa7mcBkUfh3QRndM/view?usp=drive_link)
+- **6. Hafta:** [Konu, Görev ve Çalışma Planı - Video](https://drive.google.com/file/d/1I20mq0uKMdMv5KxH_cNsjQ6p6bfZ7oqT/view?usp=drive_link)
+- **7. Hafta:** [Çalışma Oturumları, İstatistikler ve Yönetici Paneli - Video](https://drive.google.com/file/d/1e_jRKbjzYB_vS56WeZgsYxWOBHETBJe0/view?usp=drive_link)
