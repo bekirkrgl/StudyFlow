@@ -107,3 +107,10 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5080
 
 Adresin sonunda eğik çizgi kullanma. Android emülatörü varsayılan olarak 10.0.2.2 üzerinden ana makineye ulaşır.
 [8. hafta kontrol listesi](docs/10_testler.md) veri filtreleri, form ve erişim kontrollerini içerir.
+
+## 9. Hafta — Android test APK’sı
+
+Proje kökünde PowerShell ile `.\tools\Build-Demo.ps1` çalıştırılır.
+Uygulama önce analiz ve testlerden geçer. Komut, APK ve SHA-256 özetini Downloads altında yeni bir klasöre yazar.
+Android emülatörü için yerel API ve SQL Server çalışmalıdır. Bu sürüm debug imzalıdır.
+Temiz kurulum adımları ve sunum sırası [final listesinde](docs/11_final.md).

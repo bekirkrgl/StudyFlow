@@ -61,7 +61,10 @@ class _AuthPageState extends State<AuthPage> {
     _name.clear();
     _email.clear();
     _password.clear();
-    setState(() => _register = !_register);
+    setState(() {
+      _hidden = true;
+      _register = !_register;
+    });
   }
 
   Future<void> _submit() async {
@@ -76,7 +79,10 @@ class _AuthPageState extends State<AuthPage> {
         );
         if (!mounted) return;
         _password.clear();
-        setState(() => _register = false);
+        setState(() {
+          _hidden = true;
+          _register = false;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Kayıt başarılı, giriş yapabilirsin.')),
         );
