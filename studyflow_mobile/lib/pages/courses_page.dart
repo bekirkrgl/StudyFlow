@@ -156,7 +156,8 @@ class _CourseFormPageState extends State<CourseFormPage> {
         await ApiService.createCourse(_name.text.trim(), _description.text.trim());
       } else {
         await ApiService.updateCourse(widget.course!['id'] as int,
-            _name.text.trim(), _description.text.trim());
+            _name.text.trim(), _description.text.trim(),
+            categoryId: widget.course!['categoryId'] as int?);
       }
       if (!mounted) return;
       Navigator.pop(context, true);

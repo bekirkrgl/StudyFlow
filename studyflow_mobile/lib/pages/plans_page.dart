@@ -1,3 +1,4 @@
+import '../study_rules.dart';
 import 'package:flutter/material.dart';
 
 import '../api_service.dart';
@@ -59,30 +60,61 @@ class _PlansPageState extends State<PlansPage> {
     }
   }
 
+  DateTime _anchor = DateTime.now();
+  PlanRange _range = PlanRange.all;
+
+  Future<void> _chooseDay() async {
+    final day = await showDatePicker(context: context,
+        initialDate: _anchor, firstDate: DateTime(2020), lastDate: DateTime(2100));
+    if (day == null || !mounted) return;
+    setState(() {
+      _anchor = day;
+      if (_range == PlanRange.all) _range = PlanRange.day;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final visible = _plans.where((row) => matchesPlan(
+        row['plannedDate'].toString(), _anchor, _range)).toList();
+    final monday = calendarDay(_anchor).subtract(Duration(days: _anchor.weekday - 1));
+    String label(DateTime d) => '${d.day}.${d.month}.${d.year}';
     return Scaffold(
       appBar: AppBar(title: const Text('Çalışma Planım')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(), icon: const Icon(Icons.add),
         label: const Text('Plan Ekle'),
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _plans.isEmpty
-              ? const Center(child: Text('Henüz çalışma planı yok.'))
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 90),
-                    itemCount: _plans.length,
-                    itemBuilder: (_, i) {
-                      final item = _plans[i];
-                      return Card(child: ListTile(
-                        leading: const Icon(Icons.calendar_month),
-                        title: Text(item['title']?.toString() ?? ''),
-                        subtitle: Text('${item['plannedDate']}  '
-                            '${item['startTime']}–${item['endTime']}'),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Wrap(spacing: 6, children: [
+            for (final entry in const {
+              PlanRange.all: 'Tümü', PlanRange.day: 'Gün', PlanRange.week: 'Hafta'
+            }.entries)
+              ChoiceChip(label: Text(entry.value), selected: _range == entry.key,
+                  onSelected: (_) => setState(() => _range = entry.key)),
+          ]),
+        ),
+        TextButton.icon(onPressed: _chooseDay, icon: const Icon(Icons.event),
+          label: Text(_range == PlanRange.week
+              ? '${label(monday)} – ${label(monday.add(const Duration(days: 6)))}'
+              : 'Tarih seç · ${label(_anchor)}')),
+        Expanded(child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : RefreshIndicator(
+                onRefresh: _load,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 96),
+                  children: [
+                    if (visible.isEmpty)
+                      const Center(child: Text('Bu görünümde plan yok.')),
+                    for (final item in visible)
+                      Card(child: ListTile(
+                        title: Text(item['title'].toString()),
+                        subtitle: Text("${item['plannedDate']}  "
+                            "${item['startTime']} – ${item['endTime']}"),
                         onTap: () => _edit(item),
                         trailing: PopupMenuButton<String>(
                           onSelected: (v) {
@@ -94,10 +126,11 @@ class _PlansPageState extends State<PlansPage> {
                             PopupMenuItem(value: 'delete', child: Text('Sil')),
                           ],
                         ),
-                      ));
-                    },
-                  ),
+                      )),
+                  ],
                 ),
+              )),
+      ]),
     );
   }
 }

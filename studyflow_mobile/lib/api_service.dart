@@ -30,7 +30,9 @@ class AppSession {
 
 class ApiService {
   // Android emülatöründen Windows bilgisayardaki localhost'a erişim.
-  static const String baseUrl = 'http://10.0.2.2:5080';
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL', defaultValue: 'http://10.0.2.2:5080',
+  );
 
   static Future<dynamic> request(
     String method,
@@ -91,6 +93,9 @@ class ApiService {
       return decoded; // 204 No Content için null
     }
 
+    if (response.statusCode >= 500) {
+      throw ApiError(response.statusCode, 'Sunucu hatası. Lütfen tekrar dene.');
+    }
     String errorMessage = 'İstek başarısız (${response.statusCode}).';
     if (decoded is String && decoded.isNotEmpty) {
       errorMessage = decoded;
@@ -153,9 +158,10 @@ class ApiService {
   }
 
   static Future<void> updateCourse(
-      int id, String name, String description) async {
-    await request('PUT', '/api/courses/$id',
-        body: {'name': name, 'description': description});
+      int id, String name, String description, {int? categoryId}) async {
+    await request('PUT', '/api/courses/$id', body: {
+      'name': name, 'description': description, 'categoryId': categoryId,
+    });
   }
 
   static Future<void> deleteCourse(int id) async {

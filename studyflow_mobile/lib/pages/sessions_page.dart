@@ -1,3 +1,4 @@
+import '../study_rules.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -77,6 +78,7 @@ class _SessionsPageState extends State<SessionsPage> {
           start: start, end: end,
           courseId: _courseId == 0 ? null : _courseId,
           notes: _note.text.trim());
+      if (!mounted) return;
       _ticker?.cancel();
       setState(() { _startedAt = null; _elapsed = Duration.zero; });
       _note.clear();
@@ -114,13 +116,8 @@ class _SessionsPageState extends State<SessionsPage> {
     return '$h:$m:$s';
   }
 
-  String _sessionDuration(Map<String, dynamic> item) {
-    final start = DateTime.tryParse(item['startedAt']?.toString() ?? '');
-    final end = DateTime.tryParse(item['endedAt']?.toString() ?? '');
-    if (start == null || end == null) return 'Süre bilinmiyor';
-    final minutes = end.difference(start).inMinutes;
-    return '${minutes < 1 ? 1 : minutes} dk';
-  }
+  String _sessionDuration(Map<String, dynamic> item) =>
+      sessionLength(item['startedAt'], item['endedAt']);
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +172,7 @@ class _SessionsPageState extends State<SessionsPage> {
         if (!_loading && _sessions.isEmpty)
           const Padding(padding: EdgeInsets.all(12), child: Text('Henüz kayıt yok.')),
         ..._sessions.map((item) {
-          final date = DateTime.tryParse(item['startedAt']?.toString() ?? '')
+          final date = sessionUtc(item['startedAt'])
               ?.toLocal();
           final label = date == null ? 'Tarih bilinmiyor'
               : '${date.day}.${date.month}.${date.year} '

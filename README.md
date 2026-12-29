@@ -64,3 +64,46 @@ Haftalık geliştirme anlatımları Google Drive üzerinden paylaşılmaktadır.
 - **5. Hafta:** [Mobil Ders Yönetimi - Video](https://drive.google.com/file/d/1JEhzm3tXszvYxMB0Oa7mcBkUfh3QRndM/view?usp=drive_link)
 - **6. Hafta:** [Konu, Görev ve Çalışma Planı - Video](https://drive.google.com/file/d/1I20mq0uKMdMv5KxH_cNsjQ6p6bfZ7oqT/view?usp=drive_link)
 - **7. Hafta:** [Çalışma Oturumları, İstatistikler ve Yönetici Paneli - Video](https://drive.google.com/file/d/1e_jRKbjzYB_vS56WeZgsYxWOBHETBJe0/view?usp=drive_link)
+
+## 8. Hafta — Kurulum ve testler
+
+Windows, SQL Server, .NET 9 SDK, EF Core 9 araçları, Flutter ve Android SDK gerekir.
+PowerShell kullanarak proje kökünden başla. Flutter sürümünü `flutter --version` ile kontrol et.
+Geliştirme ortamında kullanılan Flutter sürümü 3.47.9, Dart sürümü 3.13.7.
+
+### API
+
+```powershell
+Set-Location studyflow_api
+dotnet restore
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=StudyFlowDB;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True"
+# Yalnızca ilk kurulumda, mevcut JWT anahtarını değiştirme.
+$key = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($key)
+dotnet user-secrets set "Jwt:Key" ([Convert]::ToBase64String($key)) | Out-Null
+Remove-Variable key
+dotnet ef database update --context StudyFlowDbContext
+dotnet run --no-launch-profile --urls http://localhost:5080
+```
+
+`dotnet ef` yüklü değilse `dotnet tool install --global dotnet-ef --version "9.*"`.
+API çalışırken [Swagger](http://localhost:5080/swagger) üzerinden kontrol edilebilir.
+Yönetici kurulumu için [7. hafta notlarına](docs/09_hafta_7_oturum_istatistik_yonetim.md) bak.
+Test hesapları ve anahtarları depoya ekleme. Yerel HTTP sadece geliştirme içindir.
+
+### Mobil uygulama
+
+İkinci terminali proje kökünde aç. Android emülatörü çalışır durumda olmalı.
+
+```powershell
+Set-Location studyflow_mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter devices
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:5080
+```
+
+Adresin sonunda eğik çizgi kullanma. Android emülatörü varsayılan olarak 10.0.2.2 üzerinden ana makineye ulaşır.
+[8. hafta kontrol listesi](docs/10_testler.md) veri filtreleri, form ve erişim kontrollerini içerir.
